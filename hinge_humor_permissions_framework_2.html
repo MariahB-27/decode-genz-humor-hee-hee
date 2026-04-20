@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hinge humor permissions framework</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: #fff;
+  color: #1a1a18;
+  padding: 36px 28px 56px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+@media (prefers-color-scheme: dark) { body { background: #1a1a18; color: #e8e6de; } }
+
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #888780; margin-bottom: 28px; }
+
+.top-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.top-card { background: #f5f4ef; border-radius: 12px; padding: 14px 16px; }
+@media (prefers-color-scheme: dark) { .top-card { background: #2c2c2a; } }
+.top-card-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #888780; margin-bottom: 6px; }
+.top-card-value { font-size: 22px; font-weight: 500; }
+.top-card-sub { font-size: 12px; color: #888780; margin-top: 2px; }
+
+.col-headers { display: grid; grid-template-columns: 190px 1fr 130px 130px; gap: 0; padding: 0 0 8px; border-bottom: 0.5px solid #e8e6de; margin-bottom: 4px; }
+@media (prefers-color-scheme: dark) { .col-headers { border-color: #444441; } }
+.col-hdr { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #888780; padding: 0 12px; }
+.col-hdr:first-child { padding-left: 0; }
+
+.group-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #888780; padding: 16px 0 6px; display: flex; align-items: center; gap: 8px; }
+.group-label-line { flex: 1; height: 0.5px; background: #e8e6de; }
+@media (prefers-color-scheme: dark) { .group-label-line { background: #444441; } }
+
+.pillar-card { border-radius: 12px; border: 0.5px solid transparent; margin-bottom: 6px; transition: border-color .15s, background .15s; cursor: pointer; overflow: hidden; }
+.pillar-card:hover { border-color: #d3d1c7; }
+@media (prefers-color-scheme: dark) { .pillar-card:hover { border-color: #5f5e5a; } }
+.pillar-card.open { border-color: #b4b2a9; background: #fff; }
+@media (prefers-color-scheme: dark) { .pillar-card.open { border-color: #888780; background: #1a1a18; } }
+
+.pillar-row { display: grid; grid-template-columns: 190px 1fr 130px 130px; gap: 0; align-items: center; padding: 12px 0; }
+.pillar-name { padding: 0 12px 0 0; font-size: 13px; font-weight: 500; line-height: 1.3; }
+.pillar-sub { font-size: 11px; color: #888780; margin-top: 2px; font-weight: 400; }
+
+.voice-col { padding: 0 12px; display: flex; align-items: center; gap: 8px; }
+.voice-dots { display: flex; gap: 3px; flex-shrink: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.voice-label { font-size: 12px; color: #5f5e5a; }
+@media (prefers-color-scheme: dark) { .voice-label { color: #b4b2a9; } }
+
+.perm-col { padding: 0 12px; text-align: center; }
+.humor-col { padding: 0 0 0 12px; text-align: center; }
+.pill { display: inline-block; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+
+.pill-none  { background: #F1EFE8; color: #444441; }
+.pill-low   { background: #FAEEDA; color: #633806; }
+.pill-mid   { background: #FAECE7; color: #712B13; }
+.pill-high  { background: #FBEAF0; color: #72243E; }
+.pill-full  { background: #EEEDFE; color: #3C3489; }
+@media (prefers-color-scheme: dark) {
+  .pill-none  { background: #2C2C2A; color: #D3D1C7; }
+  .pill-low   { background: #412402; color: #FAC775; }
+  .pill-mid   { background: #4A1B0C; color: #F5C4B3; }
+  .pill-high  { background: #4B1528; color: #F4C0D1; }
+  .pill-full  { background: #26215C; color: #CECBF6; }
+}
+
+.detail-panel { padding: 0 0 14px; border-top: 0.5px solid #e8e6de; display: none; }
+@media (prefers-color-scheme: dark) { .detail-panel { border-color: #444441; } }
+.detail-panel.open { display: block; }
+.detail-inner { display: grid; grid-template-columns: 190px 1fr; gap: 0; }
+.detail-purpose { padding: 14px 12px 0 0; font-size: 12px; color: #888780; line-height: 1.6; }
+.detail-purpose-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #888780; margin-bottom: 4px; }
+.detail-right { padding: 14px 0 0 12px; border-left: 0.5px solid #e8e6de; }
+@media (prefers-color-scheme: dark) { .detail-right { border-color: #444441; } }
+.detail-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #888780; margin-bottom: 4px; }
+.detail-text { font-size: 12px; color: #5f5e5a; line-height: 1.6; }
+@media (prefers-color-scheme: dark) { .detail-text { color: #b4b2a9; } }
+.detail-type-pill { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 20px; margin-top: 8px; }
+.channel-tag { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 20px; margin: 6px 4px 0 0; background: #f5f4ef; color: #888780; }
+@media (prefers-color-scheme: dark) { .channel-tag { background: #2c2c2a; } }
+
+.principles-list { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.principle-item { display: flex; gap: 8px; align-items: flex-start; }
+.principle-num { font-size: 11px; font-weight: 500; color: #888780; min-width: 16px; padding-top: 1px; }
+.principle-text { font-size: 12px; color: #5f5e5a; line-height: 1.5; }
+@media (prefers-color-scheme: dark) { .principle-text { color: #b4b2a9; } }
+.principle-text strong { font-weight: 500; color: #1a1a18; }
+@media (prefers-color-scheme: dark) { .principle-text strong { color: #e8e6de; } }
+
+.legend-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 0.5px solid #e8e6de; }
+@media (prefers-color-scheme: dark) { .legend-row { border-color: #444441; } }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #888780; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<h1>Hinge humor permissions framework</h1>
+<p class="subtitle">Brand voice ownership and humor permission levels across all eight pillars</p>
+
+<div class="top-bar">
+  <div class="top-card">
+    <div class="top-card-label">Pillars with humor permission</div>
+    <div class="top-card-value">7 of 8</div>
+    <div class="top-card-sub">Trust & safety is the only hard line</div>
+  </div>
+  <div class="top-card">
+    <div class="top-card-label">Humor ownership model</div>
+    <div class="top-card-value">2 modes</div>
+    <div class="top-card-sub">Brand-originated vs. delegated</div>
+  </div>
+</div>
+
+<div class="col-headers">
+  <div class="col-hdr">Pillar</div>
+  <div class="col-hdr">Brand voice ownership</div>
+  <div class="col-hdr" style="text-align:center">Humor permission</div>
+  <div class="col-hdr" style="text-align:center">Humor type</div>
+</div>
+
+<div id="pillar-list"></div>
+
+<div class="legend-row">
+  <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Full brand voice</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#D4537E"></div>Partial / shared voice</div>
+  <div class="legend-item"><div class="legend-dot" style="width:10px;height:10px;border-radius:50%;border:1.5px solid #b4b2a9"></div>Delegated to creators</div>
+</div>
+
+<script>
+var PURPLE = "#7F77DD";
+var PINK   = "#D4537E";
+var WHITE  = "transparent";
+
+var groups = [
+  {
+    label: "Full brand voice",
+    pillars: [
+      {
+        name: "Trust & safety", sub: "Rules & guardrails",
+        voiceDots: [PURPLE,PURPLE,PURPLE,PURPLE,PURPLE], voiceLabel: "Full brand ownership",
+        permClass: "pill-none", permLabel: "0% \u2014 none",
+        humorClass: "pill-none", humorLabel: "Not applicable",
+        purpose: "Rules, protections and guardrails to ensure daters can use the platform with physical, emotional and psychological safety.",
+        why: "This content exists for one purpose: keeping daters safe. Humor here would undermine that commitment entirely. Hard line, no exceptions.",
+        humorType: null, channels: [], principles: null,
+      },
+      {
+        name: "Comms / PR", sub: "Global dating conversation",
+        voiceDots: [PURPLE,PURPLE,PURPLE,PURPLE,PURPLE], voiceLabel: "Full brand ownership",
+        permClass: "pill-low", permLabel: "20% \u2014 selective",
+        humorClass: "pill-low", humorLabel: "Amplified",
+        purpose: "Lead the global conversation on dating and human connection \u2014 building understanding and trust in how Hinge helps create meaningful connections.",
+        why: "Humor appears only when the narrative earns it \u2014 amplifying a campaign\u2019s funny, or adopting a colloquial register for a Gen Z-focused publication. Less brand TOV, more strategic lift.",
+        humorType: "Amplified, not originated", channels: ["Press","Earned media"], principles: null,
+      },
+      {
+        name: "Product marketing", sub: "Features & dating intention",
+        voiceDots: [PURPLE,PURPLE,PURPLE,PURPLE,PURPLE], voiceLabel: "Full brand ownership",
+        permClass: "pill-low", permLabel: "30% \u2014 selective",
+        humorClass: "pill-low", humorLabel: "Warm wit",
+        purpose: "Emphasize how Hinge\u2019s first-to-market features help people date with intention and build more meaningful connections.",
+        why: "Makes putting yourself out there feel less daunting. Think: tough love on ghosting (Your Turn Limits), or playful feature education via Prompt Feedback. Humor as invitation, not distraction.",
+        humorType: "Warm wit, tough love", channels: ["Owned social","Campaigns"], principles: null,
+      },
+      {
+        name: "Brand photoshoots", sub: "Look, feel, mission",
+        voiceDots: [PURPLE,PURPLE,PURPLE,PURPLE,PURPLE], voiceLabel: "Full brand ownership",
+        permClass: "pill-high", permLabel: "60% \u2014 broad",
+        humorClass: "pill-high", humorLabel: "Observational",
+        purpose: "Epitomises the look and feel of Hinge\u2019s mission to help build more intimate, meaningful connections.",
+        why: "Favoring awkward, silly, honest close-ups over polished romance. The early days of dating are inherently funny \u2014 permission to show that truth rather than suppress it.",
+        humorType: "Observational, real", channels: ["Campaigns","Paid social","OOH"], principles: null,
+      },
+      {
+        name: "Hingie marketing", sub: "\u201cDesigned to be deleted\u201d",
+        voiceDots: [PURPLE,PURPLE,PURPLE,PURPLE,PURPLE], voiceLabel: "Full brand ownership",
+        permClass: "pill-full", permLabel: "100% \u2014 full",
+        humorClass: "pill-full", humorLabel: "Absurdist",
+        purpose: "Absurdist depiction of Hinge\u2019s brand tagline \u2014 designed to be deleted. Distributed via owned channels: TV, streaming ads, and paid social from Hinge.",
+        why: "Hingie is Hinge at its most unfiltered \u2014 brand-owned creative, brand-owned message, brand-owned channels. The humor isn\u2019t delegated to anyone; it\u2019s what the brand itself chooses to say. The absurdism IS the strategy.",
+        humorType: "Absurdist, brand-defining", channels: ["TV & streaming","Paid social","Owned channels"], principles: null,
+      },
+      {
+        name: "Memes", sub: "Awareness & relatability",
+        voiceDots: [PURPLE,PURPLE,PURPLE,PURPLE,PURPLE], voiceLabel: "Full brand ownership",
+        permClass: "pill-full", permLabel: "100% \u2014 full",
+        humorClass: "pill-full", humorLabel: "Playful truth",
+        purpose: "Drive awareness and relatability through faux dater Prompt responses. Shows that sparking a meaningful connection can be honest and intentional while still being playful and fun. Goal is to drive conversation, not registrations.",
+        why: "Our most uninhibited brand voice. The channel where Hinge feels most comfortable commenting on the state of dating \u2014 and the one where humor is the entire mechanism, not a modifier.",
+        humorType: "Playful, culturally fluent",
+        channels: ["Gen Z meme channels","Millennial meme channels","Owned social"],
+        principles: [
+          { num: "1", title: "Personal truth", body: "Content has to hit on something people feel. The more specific the truth, the higher the shares." },
+          { num: "2", title: "The tweet headline", body: "Stops the scroll. Works best as a direct statement or cultural moment \u2014 sets up the content, doesn\u2019t just describe it." },
+          { num: "3", title: "Built for shares", body: "Every piece triggers one of three actions: a tag (this is literally you), a save (I\u2019m keeping this), or a repost (this says something about me)." },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Partial brand voice",
+    pillars: [
+      {
+        name: "Success stories", sub: "Brand + creator storytelling",
+        voiceDots: [PURPLE,PURPLE,PINK,PINK,PINK], voiceLabel: "Shared ownership",
+        permClass: "pill-mid", permLabel: "40% \u2014 contextual",
+        humorClass: "pill-mid", humorLabel: "Sincere shitposting",
+        purpose: "Brand campaigns and creator storytelling that emphasise Hinge\u2019s value prop of meeting people to build intimate, lasting connections.",
+        why: "Never mocking real couples \u2014 but drawing out the silly, awkward moments of real connections. Think the wacky edit of It\u2019s Funny We Met On Hinge. Humor = honesty. Subverts cookie-cutter romance.",
+        humorType: "Observational, sincere", channels: ["Owned social","Paid social","Campaigns"], principles: null,
+      },
+    ],
+  },
+  {
+    label: "Delegated to creators",
+    pillars: [
+      {
+        name: "Creator-led always-on", sub: "Registrations & awareness",
+        voiceDots: [WHITE,WHITE,WHITE,WHITE,WHITE], voiceLabel: "Delegated to creators",
+        permClass: "pill-mid", permLabel: "40% \u2014 delegated",
+        humorClass: "pill-mid", humorLabel: "Curated",
+        purpose: "Drive registrations and awareness. Establish taste and TOV through carefully selected creator partners who speak on the brand\u2019s behalf.",
+        why: "The brand steps back \u2014 creators do the funny. Our role is curation and amplification: selecting voices whose humor creates resonance with the target audience.",
+        humorType: "Curated, amplified", channels: ["Creator social","Paid social"], principles: null,
+      },
+    ],
+  },
+];
+
+var openKey = null;
+
+function dotHtml(dots) {
+  return dots.map(function(c) {
+    var isWhite = c === WHITE;
+    var style = isWhite ? "background:transparent;border:1.5px solid #b4b2a9" : "background:" + c;
+    return '<div class="dot" style="' + style + '"></div>';
+  }).join('');
+}
+
+function principlesHtml(principles) {
+  if (!principles) return '';
+  var items = principles.map(function(p) {
+    return '<li class="principle-item">' +
+      '<span class="principle-num">' + p.num + '</span>' +
+      '<span class="principle-text"><strong>' + p.title + ':</strong> ' + p.body + '</span>' +
+      '</li>';
+  }).join('');
+  return '<div class="detail-section-label" style="margin-top:14px">Meme principles</div>' +
+    '<ul class="principles-list">' + items + '</ul>';
+}
+
+function render() {
+  var list = document.getElementById('pillar-list');
+  list.innerHTML = '';
+
+  groups.forEach(function(group) {
+    var glabel = document.createElement('div');
+    glabel.className = 'group-label';
+    glabel.innerHTML = '<span>' + group.label + '</span><div class="group-label-line"></div>';
+    list.appendChild(glabel);
+
+    group.pillars.forEach(function(p, pi) {
+      var key = group.label + pi;
+      var card = document.createElement('div');
+      card.className = 'pillar-card' + (openKey === key ? ' open' : '');
+      var channelTags = p.channels.length
+        ? p.channels.map(function(c) { return '<span class="channel-tag">' + c + '</span>'; }).join('') : '';
+
+      card.innerHTML =
+        '<div class="pillar-row">' +
+          '<div class="pillar-name">' + p.name + '<div class="pillar-sub">' + p.sub + '</div></div>' +
+          '<div class="voice-col"><div class="voice-dots">' + dotHtml(p.voiceDots) + '</div>' +
+            '<span class="voice-label">' + p.voiceLabel + '</span></div>' +
+          '<div class="perm-col"><span class="pill ' + p.permClass + '">' + p.permLabel + '</span></div>' +
+          '<div class="humor-col"><span class="pill ' + p.humorClass + '">' + p.humorLabel + '</span></div>' +
+        '</div>' +
+        '<div class="detail-panel' + (openKey === key ? ' open' : '') + '">' +
+          '<div class="detail-inner">' +
+            '<div class="detail-purpose">' +
+              '<span class="detail-purpose-label">Purpose</span>' + p.purpose +
+              (channelTags ? '<div style="margin-top:10px">' + channelTags + '</div>' : '') +
+            '</div>' +
+            '<div class="detail-right">' +
+              '<div class="detail-section-label">Why' + (p.permClass === 'pill-none' ? ' no' : '') + ' humor</div>' +
+              '<div class="detail-text">' + p.why + '</div>' +
+              (p.humorType ? '<span class="detail-type-pill pill ' + p.humorClass + '">' + p.humorType + '</span>' : '') +
+              principlesHtml(p.principles) +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      card.querySelector('.pillar-row').addEventListener('click', function() {
+        openKey = openKey === key ? null : key;
+        render();
+      });
+      list.appendChild(card);
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
